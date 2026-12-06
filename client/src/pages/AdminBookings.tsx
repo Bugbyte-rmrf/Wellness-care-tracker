@@ -5,8 +5,9 @@ import api from '../api/axios';
 interface Booking {
   id: string;
   sessionDate: string;
-  notes?: string | null;
+  notes: string | null;
   status: 'PENDING' | 'CONFIRMED' | 'CANCELLED';
+  createdAt: string;
   user: {
     id: string;
     name: string;
@@ -19,155 +20,148 @@ function AdminBookings() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
-  const [updatingId, setUpdatingId] = useState<string | null>(null);
 
   const fetchBookings = async () => {
-    try {
-      setError('');
-      const response = await api.get('/bookings/admin/all');
-      setBookings(response.data);
-    } catch (err: any) {
-      setError(
-        err.response?.data?.message || 'Could not load bookings.'
-      );
-    } finally {
-      setLoading(false);
-    }
+    const response = await api.get('/bookings/admin/all');
+    return response.data as Booking[];
   };
 
   useEffect(() => {
-    fetchBookings();
+    let active = true;
+
+    const loadBookings = async () => {
+      try {
+        const data = await fetchBookings();
+        if (active) {
+          setBookings(data);
+          setError('');
+        }
+      } catch {
+        if (active) {
+          setError('Failed to load bookings. Please check your admin access.');
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    void loadBookings();
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const updateStatus = async (
-    bookingId: string,
-    status: 'CONFIRMED' | 'CANCELLED'
+  const updateBookingStatus = async (
+    id: string,
+    status: 'CONFIRMED' | 'CANCELLED',
   ) => {
     try {
-      setUpdatingId(bookingId);
+      await api.patch(`/bookings/${id}`, { status });
+
+      setMessage(`Booking successfully updated to ${status}.`);
       setError('');
+
+      setBookings(await fetchBookings());
+    } catch {
+      setError('Failed to update booking status.');
       setMessage('');
-
-      await api.patch(`/bookings/${bookingId}`, { status });
-
-      setMessage(`Booking status updated to ${status}.`);
-      await fetchBookings();
-    } catch (err: any) {
-      setError(
-        err.response?.data?.message || 'Could not update booking status.'
-      );
-    } finally {
-      setUpdatingId(null);
     }
   };
 
   if (loading) {
-    return (
-      <div className="p-8 text-center text-slate-600">
-        Loading bookings...
-      </div>
-    );
+    return <div className="p-8 text-center">Loading bookings...</div>;
   }
 
   return (
-    <div className="mx-auto max-w-6xl p-6">
-      <h1 className="mb-2 text-3xl font-bold text-slate-800">
-        Manage Bookings
-      </h1>
+    <div className="min-h-screen bg-slate-50 p-6">
+      <div className="mx-auto max-w-6xl">
+        <h1 className="mb-2 text-3xl font-bold text-slate-800">
+          Admin Booking Management
+        </h1>
 
-      <p className="mb-6 text-slate-600">
-        View users' bookings and manage their booking status.
-      </p>
-
-      {message && (
-        <div className="mb-4 rounded-lg bg-green-100 p-3 text-green-800">
-          {message}
-        </div>
-      )}
-
-      {error && (
-        <div className="mb-4 rounded-lg bg-red-100 p-3 text-red-800">
-          {error}
-        </div>
-      )}
-
-      {bookings.length === 0 ? (
-        <p className="rounded-lg bg-white p-6 text-slate-600 shadow">
-          No bookings have been made yet.
+        <p className="mb-6 text-slate-600">
+          View and manage wellness session bookings.
         </p>
-      ) : (
-        <div className="space-y-4">
-          {bookings.map((booking) => (
-            <div
-              key={booking.id}
-              className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
-            >
-              <div className="flex flex-col justify-between gap-4 md:flex-row">
-                <div>
-                  <h2 className="text-lg font-semibold text-slate-800">
-                    {booking.user.name}
-                  </h2>
 
-                  <p className="text-sm text-slate-600">
-                    {booking.user.email}
-                  </p>
+        {error && (
+          <div className="mb-4 rounded-lg bg-red-100 p-4 text-red-700">
+            {error}
+          </div>
+        )}
 
-                  <p className="mt-3 text-sm text-slate-700">
-                    <strong>Session date:</strong>{' '}
-                    {new Date(booking.sessionDate).toLocaleString()}
-                  </p>
+        {message && (
+          <div className="mb-4 rounded-lg bg-green-100 p-4 text-green-700">
+            {message}
+          </div>
+        )}
 
-                  <p className="mt-1 text-sm text-slate-700">
-                    <strong>Notes:</strong>{' '}
-                    {booking.notes || 'No notes provided'}
-                  </p>
+        {bookings.length === 0 ? (
+          <div className="rounded-lg bg-white p-6 shadow">
+            No bookings found.
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {bookings.map((booking) => (
+              <div
+                key={booking.id}
+                className="rounded-xl bg-white p-6 shadow"
+              >
+                <div className="flex flex-col justify-between gap-4 md:flex-row">
+                  <div>
+                    <h2 className="text-xl font-semibold text-slate-800">
+                      {booking.user.name}
+                    </h2>
 
-                  <p className="mt-2 text-sm">
-                    <strong>Status:</strong>{' '}
-                    <span
-                      className={
-                        booking.status === 'CONFIRMED'
-                          ? 'font-semibold text-green-700'
-                          : booking.status === 'CANCELLED'
-                            ? 'font-semibold text-red-700'
-                            : 'font-semibold text-amber-700'
-                      }
-                    >
-                      {booking.status}
-                    </span>
-                  </p>
-                </div>
+                    <p className="text-slate-600">
+                      {booking.user.email}
+                    </p>
 
-                <div className="flex flex-wrap items-start gap-2">
-                  {booking.status !== 'CONFIRMED' && (
-                    <button
-                      onClick={() =>
-                        updateStatus(booking.id, 'CONFIRMED')
-                      }
-                      disabled={updatingId === booking.id}
-                      className="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50"
-                    >
-                      Confirm
-                    </button>
-                  )}
+                    <p className="mt-3 text-slate-700">
+                      Session:{' '}
+                      {new Date(booking.sessionDate).toLocaleString()}
+                    </p>
 
-                  {booking.status !== 'CANCELLED' && (
-                    <button
-                      onClick={() =>
-                        updateStatus(booking.id, 'CANCELLED')
-                      }
-                      disabled={updatingId === booking.id}
-                      className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
-                    >
-                      Cancel
-                    </button>
-                  )}
+                    <p className="mt-1 text-slate-700">
+                      Notes: {booking.notes || 'No notes provided'}
+                    </p>
+
+                    <p className="mt-2">
+                      Status:{' '}
+                      <span className="font-semibold">
+                        {booking.status}
+                      </span>
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {booking.status === 'PENDING' && (
+                      <button
+                        onClick={() =>
+                          updateBookingStatus(booking.id, 'CONFIRMED')
+                        }
+                        className="rounded-lg bg-green-600 px-4 py-2 text-white hover:bg-green-700"
+                      >
+                        Confirm
+                      </button>
+                    )}
+
+                    {booking.status !== 'CANCELLED' && (
+                      <button
+                        onClick={() =>
+                          updateBookingStatus(booking.id, 'CANCELLED')
+                        }
+                        className="rounded-lg bg-red-600 px-4 py-2 text-white hover:bg-red-700"
+                      >
+                        Cancel Booking
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
-      )}
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

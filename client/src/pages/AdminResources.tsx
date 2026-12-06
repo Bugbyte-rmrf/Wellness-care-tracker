@@ -44,18 +44,28 @@ function AdminResources() {
   const [success, setSuccess] = useState('');
 
   const fetchResources = async () => {
-    try {
-      const response = await api.get('/resources');
-      setResources(response.data.data);
-    } catch {
-      setError('Unable to load resources. Please try again.');
-    } finally {
-      setLoading(false);
-    }
+    const response = await api.get('/resources');
+    return response.data.data as Resource[];
   };
 
   useEffect(() => {
-    fetchResources();
+    let active = true;
+
+    const loadResources = async () => {
+      try {
+        const data = await fetchResources();
+        if (active) setResources(data);
+      } catch {
+        if (active) setError('Unable to load resources. Please try again.');
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    void loadResources();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleInputChange = (
@@ -90,7 +100,7 @@ function AdminResources() {
       setForm(initialForm);
       setEditingId(null);
 
-      await fetchResources();
+      setResources(await fetchResources());
     } catch (err) {
       if (axios.isAxiosError(err)) {
         setError(
@@ -141,7 +151,7 @@ function AdminResources() {
         setForm(initialForm);
       }
 
-      await fetchResources();
+      setResources(await fetchResources());
     } catch (err) {
       if (axios.isAxiosError(err)) {
         setError(

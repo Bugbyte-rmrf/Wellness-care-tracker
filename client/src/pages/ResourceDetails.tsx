@@ -20,33 +20,33 @@ function ResourceDetails() {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    if (!id) return;
+
+    let active = true;
     const fetchResource = async () => {
       try {
-        setLoading(true);
-        setError('');
-
         const response = await api.get(`/resources/${id}`);
-        setResource(response.data);
+        if (active) setResource(response.data);
       } catch (err: unknown) {
-        if (axios.isAxiosError(err) && err.response?.status === 404) {
-          setError('Resource not found.');
-        } else {
-          setError('Unable to load this resource. Please try again.');
+        if (active) {
+          if (axios.isAxiosError(err) && err.response?.status === 404) {
+            setError('Resource not found.');
+          } else {
+            setError('Unable to load this resource. Please try again.');
+          }
         }
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
-    if (id) {
-      fetchResource();
-    } else {
-      setError('Invalid resource ID.');
-      setLoading(false);
-    }
+    void fetchResource();
+    return () => {
+      active = false;
+    };
   }, [id]);
 
-  if (loading) {
+  if (loading && id) {
     return (
       <main className="min-h-screen bg-slate-100 p-8">
         <p className="text-center text-slate-600">
@@ -61,7 +61,7 @@ function ResourceDetails() {
       <main className="min-h-screen bg-slate-100 p-8">
         <div className="mx-auto max-w-3xl rounded-xl bg-white p-8 shadow-sm">
           <p className="text-red-600">
-            {error || 'Resource not found.'}
+            {error || (id ? 'Resource not found.' : 'Invalid resource ID.')}
           </p>
 
           <Link

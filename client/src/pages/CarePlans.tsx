@@ -28,21 +28,28 @@ function CarePlans() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const fetchCarePlans = async () => {
-    try {
-      setLoading(true);
-      setError('');
-
-      const response = await api.get('/care-plans');
-      setCarePlans(response.data);
-    } catch (err: unknown) {
-      setError('Unable to load your care plans. Please try again.');
-    } finally {
-      setLoading(false);
-    }
+    const response = await api.get('/care-plans');
+    return response.data as CarePlan[];
   };
 
   useEffect(() => {
-    fetchCarePlans();
+    let active = true;
+
+    const loadCarePlans = async () => {
+      try {
+        const data = await fetchCarePlans();
+        if (active) setCarePlans(data);
+      } catch {
+        if (active) setError('Unable to load your care plans. Please try again.');
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    void loadCarePlans();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const resetForm = () => {
@@ -83,7 +90,7 @@ function CarePlans() {
       }
 
       resetForm();
-      await fetchCarePlans();
+      setCarePlans(await fetchCarePlans());
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
         setError(
@@ -135,7 +142,7 @@ function CarePlans() {
       }
 
       setSuccess('Care plan deleted successfully.');
-      await fetchCarePlans();
+      setCarePlans(await fetchCarePlans());
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
         setError(

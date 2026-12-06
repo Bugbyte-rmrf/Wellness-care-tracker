@@ -23,25 +23,34 @@ function SupportRequests() {
   const [submitting, setSubmitting] = useState(false);
 
   const fetchRequests = async () => {
-    try {
-      setLoading(true);
-      setError('');
-
-      const response = await api.get('/support-requests/my');
-      setRequests(response.data);
-    } catch (err: unknown) {
-      if (axios.isAxiosError(err)) {
-        setError('Unable to load your support requests. Please try again.');
-      } else {
-        setError('Something went wrong.');
-      }
-    } finally {
-      setLoading(false);
-    }
+    const response = await api.get('/support-requests/my');
+    return response.data as SupportRequest[];
   };
 
   useEffect(() => {
-    fetchRequests();
+    let active = true;
+
+    const loadRequests = async () => {
+      try {
+        const data = await fetchRequests();
+        if (active) setRequests(data);
+      } catch (err: unknown) {
+        if (active) {
+          setError(
+            axios.isAxiosError(err)
+              ? 'Unable to load your support requests. Please try again.'
+              : 'Something went wrong.',
+          );
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    void loadRequests();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -63,7 +72,7 @@ function SupportRequests() {
 
       setSuccess('Your support request was submitted successfully.');
 
-      await fetchRequests();
+      setRequests(await fetchRequests());
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
         setError(

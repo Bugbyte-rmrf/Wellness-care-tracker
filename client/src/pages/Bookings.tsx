@@ -22,18 +22,28 @@ function Bookings() {
   const [success, setSuccess] = useState('');
 
   const fetchBookings = async () => {
-    try {
-      const response = await api.get('/bookings');
-      setBookings(response.data);
-    } catch {
-      setError('Unable to load your bookings. Please try again.');
-    } finally {
-      setLoading(false);
-    }
+    const response = await api.get('/bookings');
+    return response.data as Booking[];
   };
 
   useEffect(() => {
-    fetchBookings();
+    let active = true;
+
+    const loadBookings = async () => {
+      try {
+        const data = await fetchBookings();
+        if (active) setBookings(data);
+      } catch {
+        if (active) setError('Unable to load your bookings. Please try again.');
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    void loadBookings();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -60,7 +70,7 @@ function Bookings() {
       setSessionDate('');
       setNotes('');
 
-      await fetchBookings();
+      setBookings(await fetchBookings());
     } catch (err) {
       if (axios.isAxiosError(err) && err.response?.status === 409) {
         setError('You already have an active booking for this date and time.');
@@ -91,7 +101,7 @@ function Bookings() {
     try {
       await api.delete(`/bookings/${bookingId}`);
       setSuccess('Your booking has been cancelled successfully.');
-      await fetchBookings();
+      setBookings(await fetchBookings());
     } catch (err) {
       if (axios.isAxiosError(err)) {
         setError(

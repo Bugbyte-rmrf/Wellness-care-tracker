@@ -5,6 +5,7 @@ import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminRoute from './components/AdminRoute';
+import WellnessDisclaimer from './components/WellnessDisclaimer';
 
 import Home from './pages/Home';
 import Login from './pages/Login';
@@ -19,6 +20,7 @@ import Bookings from './pages/Bookings';
 import AdminDashboard from './pages/AdminDashboard';
 import AdminResources from './pages/AdminResources';
 import AdminSupportRequests from './pages/AdminSupportRequests';
+import AdminBookings from './pages/AdminBookings';
 
 function App() {
   return (
@@ -31,10 +33,11 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+
           <Route path="/resources" element={<Resources />} />
           <Route path="/resources/:id" element={<ResourceDetails />} />
 
-          {/* Routes requiring authentication */}
+          {/* Protected user routes */}
           <Route element={<ProtectedRoute />}>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/care-plans" element={<CarePlans />} />
@@ -42,21 +45,19 @@ function App() {
             <Route path="/bookings" element={<Bookings />} />
           </Route>
 
-          {/* Routes requiring administrator access */}
+          {/* Protected admin routes */}
           <Route element={<AdminRoute />}>
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/resources" element={<AdminResources />} />
-            <Route
-              path="/admin/support-requests"
-              element={<AdminSupportRequests />}
-            />
+            <Route path="/admin/support-requests" element={<AdminSupportRequests />} />
+            <Route path="/admin/bookings" element={<AdminBookings />} />
           </Route>
         </Routes>
+
+        <WellnessDisclaimer />
       </BrowserRouter>
     </AuthProvider>
   );
 }
 
 export default App;
-
-

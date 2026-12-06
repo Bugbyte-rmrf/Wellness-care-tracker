@@ -25,18 +25,28 @@ function AdminSupportRequests() {
   const [success, setSuccess] = useState('');
 
   const fetchRequests = async () => {
-    try {
-      const response = await api.get('/support-requests');
-      setRequests(response.data);
-    } catch {
-      setError('Unable to load support requests. Please try again.');
-    } finally {
-      setLoading(false);
-    }
+    const response = await api.get('/support-requests');
+    return response.data as SupportRequest[];
   };
 
   useEffect(() => {
-    fetchRequests();
+    let active = true;
+
+    const loadRequests = async () => {
+      try {
+        const data = await fetchRequests();
+        if (active) setRequests(data);
+      } catch {
+        if (active) setError('Unable to load support requests. Please try again.');
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    void loadRequests();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleStatusChange = async (
@@ -54,7 +64,7 @@ function AdminSupportRequests() {
 
       setSuccess('Support request status updated successfully.');
 
-      await fetchRequests();
+      setRequests(await fetchRequests());
     } catch (err) {
       if (axios.isAxiosError(err)) {
         setError(
