@@ -13,7 +13,15 @@ The application uses a separate frontend and backend:
 
 The deployment process covers application configuration, environment variables, database migrations, hosting setup, security considerations and post-deployment testing.
 
-Deployment has not yet been completed. The configuration and preparation steps described below reflect the project audit and changes completed locally.
+## Live Deployment URLs
+
+| Component | URL |
+|---|---|
+| Frontend (Vercel) | <https://wellness-care-tracker.vercel.app/> |
+| Backend API (Render) | <https://wellness-care-tracker.onrender.com> |
+| Resource API check | <https://wellness-care-tracker.onrender.com/resources> |
+
+Use the backend API root as `VITE_API_URL`; do not include `/resources` in that environment variable because the frontend adds API paths itself.
 
 ---
 
@@ -311,7 +319,7 @@ Example structure (use real values in Render, not these placeholders):
 ```env
 DATABASE_URL=your_production_database_url
 JWT_SECRET=your_secure_jwt_secret
-CLIENT_URL=https://your-frontend.vercel.app
+CLIENT_URL=https://wellness-care-tracker.vercel.app
 NODE_ENV=production
 ```
 
@@ -347,7 +355,7 @@ After deploying the frontend, set `CLIENT_URL` in Render to the exact frontend o
 For example:
 
 ```env
-CLIENT_URL=https://your-frontend.vercel.app
+CLIENT_URL=https://wellness-care-tracker.vercel.app
 ```
 
 Do not include a trailing slash.
@@ -369,7 +377,7 @@ The API should be accessible at the Render service URL.
 For example:
 
 ```text
-https://your-backend.onrender.com
+https://wellness-care-tracker.onrender.com
 ```
 
 The project does not currently define a dedicated health-check endpoint. Do not treat the root URL as a health endpoint unless one is added.
@@ -419,10 +427,10 @@ This checks and builds the TypeScript and React frontend before generating the p
 The frontend requires:
 
 ```env
-VITE_API_URL=https://your-backend.onrender.com
+VITE_API_URL=https://wellness-care-tracker.onrender.com
 ```
 
-Replace the example with the actual Render backend URL.
+Use the Render backend URL shown in the Live Deployment URLs section.
 
 Configure this variable in the Vercel project settings under Environment Variables.
 
