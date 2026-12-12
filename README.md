@@ -43,6 +43,54 @@ The system includes a user-facing interface and an administrator interface.
 
 The project is developed as an educational capstone project.
 
+### Screenshots
+
+#### Application Homepage
+
+![Wellness Care Tracker application homepage](docs/screenshots/App%20Homepage.png)
+
+The homepage is publicly accessible and shows the application's navigation, welcome section, and published wellness resources. The live application is available at [https://wellness-care-tracker.vercel.app/](https://wellness-care-tracker.vercel.app/).
+
+#### User Screenshots
+
+| Account registration | Successful account registration |
+|---|---|
+| <img src="docs/screenshots/Account%20registration.png" alt="Account registration form" width="420"> | <img src="docs/screenshots/Successful%20account%20registration.png" alt="Successful account registration" width="420"> |
+
+| Login form | Authenticated dashboard after login |
+|---|---|
+| <img src="docs/screenshots/Login%20Form.png" alt="Login form" width="420"> | <img src="docs/screenshots/Login%20Authenticated%20Dashboard.png" alt="Authenticated dashboard after login" width="420"> |
+
+| User dashboard | Resources catalog |
+|---|---|
+| <img src="docs/screenshots/User%20Dashboard.png" alt="User dashboard" width="420"> | <img src="docs/screenshots/Resources%20Catalog.png" alt="Wellness resources catalog" width="420"> |
+
+| Resource details | Care plans |
+|---|---|
+| <img src="docs/screenshots/Resources%20Details.png" alt="Wellness resource details" width="420"> | <img src="docs/screenshots/Care%20Plans.png" alt="Personal care plans" width="420"> |
+
+| Support requests | Booking creation |
+|---|---|
+| <img src="docs/screenshots/Support%20Requests.png" alt="User support requests" width="420"> | <img src="docs/screenshots/Booking%20Creation.png" alt="Wellness booking creation" width="420"> |
+
+| Bookings | |
+|---|---|
+| <img src="docs/screenshots/Bookings.png" alt="User bookings" width="420"> | |
+
+#### Administrator Screenshots
+
+| Admin dashboard | Resource management |
+|---|---|
+| <img src="docs/screenshots/Admin%20Dashboard.png" alt="Administrator dashboard" width="420"> | <img src="docs/screenshots/Admin%20resource%20management.png" alt="Administrator resource management" width="420"> |
+
+| Support requests: open | Support requests: in progress |
+|---|---|
+| <img src="docs/screenshots/Admin%20support%20management%20-%20OPEN.png" alt="Administrator support management with an open request" width="420"> | <img src="docs/screenshots/Admin%20Support%20Management%20-%20IN%20PROGRESS.png" alt="Administrator support management with a request in progress" width="420"> |
+
+| Booking management | |
+|---|---|
+| <img src="docs/screenshots/Admin%20booking%20management.png" alt="Administrator booking management" width="420"> | |
+
 ## 2. Problem Statement
 
 Accessing and organizing wellness information and personal wellness activities can be difficult when information and services are spread across different platforms.
@@ -167,8 +215,8 @@ Administrator operations are protected through backend authentication and role-b
 ### Database and hosting
 
 - Neon PostgreSQL for hosted database infrastructure.
-- Render for planned backend hosting.
-- Vercel for planned frontend hosting.
+- Render for the backend: [https://wellness-care-tracker.onrender.com](https://wellness-care-tracker.onrender.com).
+- Vercel for the frontend: [https://wellness-care-tracker.vercel.app/](https://wellness-care-tracker.vercel.app/).
 
 ## 7. System Architecture
 
@@ -278,21 +326,22 @@ Replace `YOUR_REPOSITORY_URL` with the actual GitHub repository URL.
 
 ```bash
 cd api
-npm install
+npm ci
 ```
 
 ### Step 3: Configure backend environment variables
 
-Create an `.env` file inside the `api/` directory.
+Create a `.env` file inside the `api/` directory.
 
 Add:
 
 ```env
 DATABASE_URL="YOUR_POSTGRESQL_CONNECTION_STRING"
 JWT_SECRET="YOUR_PRIVATE_RANDOM_SECRET"
+CLIENT_URL=http://localhost:5173
 ```
 
-Replace the placeholders with your own values.
+For local development, keep `CLIENT_URL` set to `http://localhost:5173`. Replace the database and JWT placeholders with private values. `NODE_ENV` is optional for local development.
 
 Never commit `.env` files or share database credentials and JWT secrets.
 
@@ -324,12 +373,12 @@ Open another terminal and navigate to the frontend:
 
 ```bash
 cd client
-npm install
+npm ci
 ```
 
 ### Step 7: Configure frontend environment variables
 
-Create an `.env` file inside the `client/` directory:
+Create a `.env` file inside the `client/` directory:
 
 ```env
 VITE_API_URL=http://localhost:3000
@@ -345,12 +394,14 @@ The frontend uses this value to connect to the backend.
 |---|---|
 | `DATABASE_URL` | PostgreSQL database connection string. |
 | `JWT_SECRET` | Secret used to sign and verify authentication tokens. |
+| `CLIENT_URL` | Frontend origin allowed by CORS. Use `http://localhost:5173` locally and the Vercel origin in production. |
+| `NODE_ENV` | Optional environment label, typically `production` on Render. |
 
 ### Frontend: `client/.env`
 
 | Variable | Purpose |
 |---|---|
-| `VITE_API_URL` | Base URL of the backend API. |
+| `VITE_API_URL` | Base URL of the backend API, without an endpoint such as `/resources`. |
 
 Do not publish secrets or commit environment files to Git.
 
@@ -541,19 +592,19 @@ The backend production output is generated in its configured build output direct
 
 ## 17. Deployment
 
-The planned hosting architecture is:
+The live hosting architecture is:
 
-| Component | Hosting |
-|---|---|
-| Frontend | Vercel |
-| Backend | Render |
-| Database | Neon PostgreSQL |
+| Component | Hosting | Live URL |
+|---|---|---|
+| Frontend | Vercel | [https://wellness-care-tracker.vercel.app/](https://wellness-care-tracker.vercel.app/) |
+| Backend | Render | [https://wellness-care-tracker.onrender.com](https://wellness-care-tracker.onrender.com) |
+| Database | Neon PostgreSQL | Production database connection configured through `DATABASE_URL` |
 
 Deployment instructions, production environment variables, CORS configuration, database migration steps, and verification procedures are documented in:
 
 **[DEPLOYMENT.md](DEPLOYMENT.md)**
 
-Deployment should only be considered complete after the live frontend can communicate successfully with the deployed backend.
+The live frontend communicates with the deployed backend through `VITE_API_URL`. The backend checks `DATABASE_URL`, `JWT_SECRET`, and `CLIENT_URL` at runtime.
 
 ## 18. Security and Privacy
 
@@ -644,4 +695,4 @@ This document explains project setup, coding practices, testing requirements, Gi
 **Focus:** SDG 3 – Good Health and Well-being
 
 **Primary target:** SDG 3.4
-**Status:** Core application implemented; deployment preparation and verification ongoing.
+**Status:** Core application implemented and live on Vercel and Render; documentation and final presentation verification ongoing.
