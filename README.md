@@ -69,13 +69,9 @@ The homepage is publicly accessible and shows the application's navigation, welc
 |---|---|
 | <img src="docs/screenshots/Resources%20Details.png" alt="Wellness resource details" width="420"> | <img src="docs/screenshots/Care%20Plans.png" alt="Personal care plans" width="420"> |
 
-| Support requests | Booking creation |
+| Support requests | User bookings |
 |---|---|
-| <img src="docs/screenshots/Support%20Requests.png" alt="User support requests" width="420"> | <img src="docs/screenshots/Booking%20Creation.png" alt="Wellness booking creation" width="420"> |
-
-| Bookings | |
-|---|---|
-| <img src="docs/screenshots/Bookings.png" alt="User bookings" width="420"> | |
+| <img src="docs/screenshots/Support%20Requests.png" alt="User support requests" width="420"> | <img src="docs/screenshots/Bookings.png" alt="User bookings" width="420"> |
 
 #### Administrator Screenshots
 
@@ -87,9 +83,9 @@ The homepage is publicly accessible and shows the application's navigation, welc
 |---|---|
 | <img src="docs/screenshots/Admin%20support%20management%20-%20OPEN.png" alt="Administrator support management with an open request" width="420"> | <img src="docs/screenshots/Admin%20Support%20Management%20-%20IN%20PROGRESS.png" alt="Administrator support management with a request in progress" width="420"> |
 
-| Booking management | |
+| Booking management: pending | Booking management: confirmed |
 |---|---|
-| <img src="docs/screenshots/Admin%20booking%20management.png" alt="Administrator booking management" width="420"> | |
+| <img src="docs/screenshots/Admin%20Booking%20Dashboard.png" alt="Administrator booking management with a pending booking and confirmation controls" width="420"> | <img src="docs/screenshots/Admin%20booking%20management%20-%20confirmed.png" alt="Administrator booking management after confirming a booking" width="420"> |
 
 ## 2. Problem Statement
 
